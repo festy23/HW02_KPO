@@ -63,69 +63,7 @@ a. Общую идею вашего решения (какой функцион�
 b. Опишите какие принципы из SOLID и GRASP вы реализовали, скажите в каких классах (модулях).
 c. Опишите какие паттерны GoF вы реализовали, обоснуйте их важность, скажите в каких классах (модулях) они реализованы.
 * Отчет пишется в свободной форме (например, readme-файл к проекту в формате md). Задача отчета – помочь проверяющему увидеть всё, что вы реализовали.
----
-
-## Реализованный функционал
-
-- Управление счетами (`BankAccount`): создание, обновление, удаление, получение, список.
-- Управление категориями (`Category`) с учетом типа операции.
-- Управление операциями (`Operation`) с фильтрами по счету, категории, типу и диапазону дат.
-- Аналитика: расчет cash-flow и агрегация расходов по категориям.
-- Консольное приложение с командами для демонстрации всех пользовательских сценариев.
-- SQLite-подсистема хранения с миграциями и in-memory репозиториями.
-
-## Принципы и паттерны
-
-- **SOLID**:  
-  - SRP/ISP: фасады (`application/facades`) и use-case команды разделяют ответственность.  
-  - DIP: интерфейсы репозиториев (`domain/repositories`) позволяют подменять реализации (memory/SQLite).  
-  - LSP/OCP: фабрики и фасады принимают интерфейсы и могут быть расширены без изменения клиентов.
-- **GRASP**:  
-  - Low Coupling / High Cohesion: доменные сущности не зависят от инфраструктуры; фасады инкапсулируют сценарии.  
-  - Controller: команды выступают контроллерами для пользовательских сценариев.
-- **GoF**:  
-  - Facade – `BankAccountFacade`, `CategoryFacade`, `OperationFacade`, `AnalyticsFacade`.  
-  - Command – все usecase-команды (`application/usecases/*`).  
-  - Decorator – `TimedCommand`, оборачивающий команды для метрик.  
-  - Factory – `domain/factories/*` для валидации и создания доменных объектов.  
-  - Proxy – память/SQLite репозитории переключаются на уровне DI (базовый in-memory кэш).  
-  - (Опционально) можно расширить импорт/экспорт через Template Method/Visitor.
-
-## Структура проекта
-
-- `domain/` – сущности, фабрики, репозитории.  
-- `application/facades` – фасады доменной логики.  
-- `application/usecases` – команды (Command + Decorator).  
-- `infrastructure/repositories/memory` – in-memory адаптеры (Proxy-кэш).  
-- `infrastructure/repositories/sqlite` – адаптеры над SQLite.  
-- `infrastructure/storage/sqlite` – инициализация БД и миграции.  
-- `infrastructure/commands` – реестр команд.  
-- `migrations/` – SQL-миграции.  
-- `cmd/main.go` – консольное приложение.
-
-## Инструкция по запуску
-
-1. Установить Go 1.21+.
-2. Выполнить миграции автоматически (происходит при первом запуске):
-   ```bash
-   go run ./cmd/main.go <command> [args]
-   ```
-3. Доступные команды:
-   ```bash
-   go run ./cmd/main.go create-bank-account <name> <balance>
-   go run ./cmd/main.go list-bank-accounts
-   go run ./cmd/main.go create-category <type> <name>
-   go run ./cmd/main.go list-categories
-   go run ./cmd/main.go create-operation <type> <bankAccountID> <amount> <date YYYY-MM-DD> <categoryID> <description>
-   go run ./cmd/main.go list-operations [--account <id>] [--category <id>] [--type income|expense] [--from YYYY-MM-DD] [--to YYYY-MM-DD]
-   go run ./cmd/main.go calculate-cash-flow [<from YYYY-MM-DD> <to YYYY-MM-DD>]
-   ```
-4. База данных создается в каталоге `data/hw02.db`. При необходимости можно удалить файл для сброса данных.
-5. Для статического анализа: `make lint`.
-
----
-
-Отчет можно использовать в качестве справки при проверке.
+Добавить инструкция по запуску вашего приложения.
 Критерии оценки
 + 3 балла за полную реализацию основных требований к функциональности
 + 0.5 балла за каждый реализованный паттерн (max 4 балла).
@@ -136,3 +74,52 @@ c. Опишите какие паттерны GoF вы реализовали, �
 до – 5 баллов, если программа не собирается;
 – 1 балл за каждый день просрочки дедлайна
 – 1 балл за грубое игнорирование кодстайла.
+
+---
+
+## Реализованный функционал
+
+- CRUD для счетов, категорий и операций поверх SQLite (фасады `application/facades`).
+- Фильтрация операций по счёту, категории, типу и диапазону дат.
+- Аналитика cash-flow (`CalculateCashFlowCommand`) и логирование времени выполнения (декоратор `TimedCommand`).
+- Экспорт / импорт данных в форматах JSON и CSV (Template Method + Visitor).
+- Консольное приложение с DI-контейнером и реестром команд.
+
+## Использованные принципы и паттерны
+
+- **SOLID / GRASP**: фасады инкапсулируют доменную логику, usecase-команды отвечают за сценарии, репозитории скрывают инфраструктуру.
+- **Factory** – `domain/factories/*` гарантируют валидацию сущностей.
+- **Facade** – `BankAccountFacade`, `CategoryFacade`, `OperationFacade`, `AnalyticsFacade`.
+- **Command + Decorator** – пользовательские сценарии оформлены как команды, оборачиваемые `TimedCommand`.
+- **Template Method** – базовые `NewBaseImporter` и `NewBaseExporter` задают общий алгоритм обработки, конкретные парсеры/писатели подключаются в инфраструктуре.
+- **Visitor** – экспорт использует `entities.Visitor` для сериализации доменных объектов.
+- **Proxy** – переключение между in-memory и SQLite репозиториями за счёт интерфейсов.
+
+## Структура проекта
+
+- `domain/` – сущности, фабрики, репозитории, visitor-интерфейс.
+- `application/` – фасады, команды, общие шаблоны импорта/экспорта.
+- `infrastructure/` – DI-контейнер, консольный интерфейс, адаптеры хранилищ, реализации importer/exporter (JSON, CSV).
+- `migrations/` – SQL-миграции для SQLite.
+- `cmd/main.go` – минимальный вход, делегирующий запуск контейнеру.
+
+## Инструкция по запуску
+
+```bash
+go run ./cmd/main.go <command> [аргументы]
+```
+
+Команды:
+
+- `create-bank-account <name> <balance>`
+- `list-bank-accounts`
+- `create-category <type> <name>`
+- `list-categories`
+- `create-operation <type> <bankAccountID> <amount> <date YYYY-MM-DD> <categoryID> <description>`
+- `list-operations [--account <id>] [--category <id>] [--type income|expense] [--from YYYY-MM-DD] [--to YYYY-MM-DD]`
+- `calculate-cash-flow [<from YYYY-MM-DD> <to YYYY-MM-DD>]`
+- `import-data <format> <path>` (поддерживаются `json`, `csv`)
+- `export-data <format> <path>` (поддерживаются `json`, `csv`)
+
+База данных и экспортированные файлы находятся в каталоге `data/`.
+Для статического анализа: `make lint` (требуется `golangci-lint`).
