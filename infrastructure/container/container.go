@@ -146,6 +146,15 @@ func registerUseCases(
 	registry.MustRegister("calculate-cash-flow", func() usecases.Command {
 		return &usecases.CalculateCashFlowCommand{Facade: analyticsFacade}
 	})
+	registry.MustRegister("spending-by-category", func() usecases.Command {
+		return &usecases.SpendingByCategoryCommand{
+			Analytics:  analyticsFacade,
+			Categories: categoryFacade,
+		}
+	})
+	registry.MustRegister("monthly-cash-flow", func() usecases.Command {
+		return &usecases.MonthlyCashFlowCommand{Facade: analyticsFacade}
+	})
 	registry.MustRegister("import-data", func() usecases.Command {
 		return &usecases.ImportDataCommand{Resolve: importerResolver}
 	})

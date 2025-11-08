@@ -121,6 +121,18 @@ func (a *App) configureCommand(cmd usecases.Command, args []string) error {
 			return err
 		}
 		c.Filter = filter
+	case *usecases.SpendingByCategoryCommand:
+		filter, err := parseOperationFilter(args)
+		if err != nil {
+			return err
+		}
+		c.Filter = filter
+	case *usecases.MonthlyCashFlowCommand:
+		filter, err := parseCashFlowFilter(args)
+		if err != nil {
+			return err
+		}
+		c.Filter = filter
 	case *usecases.ImportDataCommand:
 		if len(args) != 2 {
 			return errors.New("usage: import-data <format> <path>")
@@ -184,6 +196,28 @@ func (a *App) printResult(cmd usecases.Command) error {
 	case *usecases.CalculateCashFlowCommand:
 		fmt.Printf("Cash flow: income=%.2f expense=%.2f balance=%.2f\n",
 			c.Result.Income, c.Result.Expense, c.Result.Income-c.Result.Expense)
+	case *usecases.SpendingByCategoryCommand:
+		if len(c.Result) == 0 {
+			fmt.Println("No expenses found for provided filter")
+			return nil
+		}
+		for _, item := range c.Result {
+			name := item.Name
+			if name == "" {
+				name = item.ID.String()
+			}
+			fmt.Printf("%s\t%.2f\n", name, item.Amount)
+		}
+	case *usecases.MonthlyCashFlowCommand:
+		if len(c.Result) == 0 {
+			fmt.Println("No operations found for provided period")
+			return nil
+		}
+		for _, month := range c.Result {
+			balance := month.Income - month.Expense
+			fmt.Printf("%s\tincome=%.2f expense=%.2f balance=%.2f\n",
+				month.Month, month.Income, month.Expense, balance)
+		}
 	case *usecases.ImportDataCommand:
 		fmt.Println("Data imported successfully")
 	case *usecases.ExportDataCommand:

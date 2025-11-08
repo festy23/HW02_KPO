@@ -60,3 +60,25 @@ func (f *AnalyticsFacade) SpendingByCategory(ctx context.Context, filter reposit
 
 	return result, nil
 }
+
+func (f *AnalyticsFacade) MonthlyCashFlow(ctx context.Context, filter repositories.OperationFilter) (map[string]CashFlowSummary, error) {
+	operations, err := f.operations.List(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[string]CashFlowSummary)
+	for _, op := range operations {
+		month := op.Date.UTC().Format("2006-01")
+		summary := result[month]
+		switch op.Type {
+		case enums.OperationTypeIncome:
+			summary.Income += op.Amount
+		case enums.OperationTypeExpense:
+			summary.Expense += op.Amount
+		}
+		result[month] = summary
+	}
+
+	return result, nil
+}
