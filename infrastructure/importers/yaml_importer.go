@@ -15,9 +15,9 @@ func NewYAMLImporter(
 	operation *facades.OperationFacade,
 ) appimporters.Importer {
 	return appimporters.NewBaseImporter(
-		bank,
-		category,
-		operation,
+		newBankAccountWriter(bank),
+		newCategoryWriter(category),
+		newOperationWriter(operation),
 		func(data []byte) (appimporters.Dataset, error) {
 			var dataset appimporters.Dataset
 			if err := yaml.Unmarshal(data, &dataset); err != nil {

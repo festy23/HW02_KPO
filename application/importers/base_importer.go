@@ -4,27 +4,25 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
-
-	"hw02_kpo/domain/entities"
-	"hw02_kpo/domain/enums"
 )
 
 type BankAccountWriter interface {
-	CreateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) (*entities.BankAccount, error)
-	UpdateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) (*entities.BankAccount, error)
+	CreateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) error
+	UpdateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) error
 }
 
 type CategoryWriter interface {
-	CreateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error)
-	UpdateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error)
+	CreateCategory(ctx context.Context, id uuid.UUID, operationType string, name string) error
+	UpdateCategory(ctx context.Context, id uuid.UUID, operationType string, name string) error
 }
 
 type OperationWriter interface {
-	CreateOperation(ctx context.Context, id uuid.UUID, operationType enums.OperationType, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) (*entities.Operation, error)
-	UpdateOperation(ctx context.Context, id uuid.UUID, operationType enums.OperationType, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) (*entities.Operation, error)
+	CreateOperation(ctx context.Context, id uuid.UUID, operationType string, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) error
+	UpdateOperation(ctx context.Context, id uuid.UUID, operationType string, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) error
 }
 
 type Dataset struct {
@@ -115,8 +113,8 @@ func (i *baseImporter) persistBankAccounts(ctx context.Context, records []BankAc
 			return fmt.Errorf("bank account id %q: %w", record.ID, err)
 		}
 
-		if _, err := i.bankWriter.CreateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
-			if _, err = i.bankWriter.UpdateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
+		if err := i.bankWriter.CreateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
+			if err = i.bankWriter.UpdateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
 				return fmt.Errorf("bank account %s: %w", record.ID, err)
 			}
 		}
@@ -132,13 +130,13 @@ func (i *baseImporter) persistCategories(ctx context.Context, records []Category
 			return fmt.Errorf("category id %q: %w", record.ID, err)
 		}
 
-		opType := enums.OperationType(record.Type)
-		if opType != enums.OperationTypeIncome && opType != enums.OperationTypeExpense {
+		opType := strings.ToLower(record.Type)
+		if opType != "income" && opType != "expense" {
 			return fmt.Errorf("category %s: invalid type %q", record.ID, record.Type)
 		}
 
-		if _, err := i.categoryWriter.CreateCategory(ctx, id, opType, record.Name); err != nil {
-			if _, err = i.categoryWriter.UpdateCategory(ctx, id, opType, record.Name); err != nil {
+		if err := i.categoryWriter.CreateCategory(ctx, id, opType, record.Name); err != nil {
+			if err = i.categoryWriter.UpdateCategory(ctx, id, opType, record.Name); err != nil {
 				return fmt.Errorf("category %s: %w", record.ID, err)
 			}
 		}
@@ -162,8 +160,8 @@ func (i *baseImporter) persistOperations(ctx context.Context, records []Operatio
 			return fmt.Errorf("operation %s category id: %w", record.ID, err)
 		}
 
-		opType := enums.OperationType(record.Type)
-		if opType != enums.OperationTypeIncome && opType != enums.OperationTypeExpense {
+		opType := strings.ToLower(record.Type)
+		if opType != "income" && opType != "expense" {
 			return fmt.Errorf("operation %s invalid type %q", record.ID, record.Type)
 		}
 
@@ -172,7 +170,7 @@ func (i *baseImporter) persistOperations(ctx context.Context, records []Operatio
 			return fmt.Errorf("operation %s invalid date %q: %w", record.ID, record.Date, err)
 		}
 
-		if _, err := i.operationWriter.CreateOperation(
+		if err := i.operationWriter.CreateOperation(
 			ctx,
 			id,
 			opType,
@@ -182,7 +180,7 @@ func (i *baseImporter) persistOperations(ctx context.Context, records []Operatio
 			record.Description,
 			categoryID,
 		); err != nil {
-			if _, err = i.operationWriter.UpdateOperation(
+			if err = i.operationWriter.UpdateOperation(
 				ctx,
 				id,
 				opType,

@@ -19,9 +19,9 @@ func NewCSVImporter(
 	operation *facades.OperationFacade,
 ) appimporters.Importer {
 	return appimporters.NewBaseImporter(
-		bank,
-		category,
-		operation,
+		newBankAccountWriter(bank),
+		newCategoryWriter(category),
+		newOperationWriter(operation),
 		parseCSV,
 	)
 }

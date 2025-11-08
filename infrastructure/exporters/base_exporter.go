@@ -8,8 +8,6 @@ import (
 	appexporters "hw02_kpo/application/exporters"
 	"hw02_kpo/application/facades"
 	appimporters "hw02_kpo/application/importers"
-	"hw02_kpo/domain/entities"
-	"hw02_kpo/domain/repositories"
 )
 
 type WriterFunc func(path string, data appimporters.Dataset) error
@@ -47,14 +45,18 @@ func (e *baseExporter) Export(ctx context.Context, path string) error {
 }
 
 func (e *baseExporter) collect(ctx context.Context) (appimporters.Dataset, error) {
-	visitor := &collectVisitor{}
+	var data appimporters.Dataset
 
 	accounts, err := e.bankFacade.ListBankAccounts(ctx)
 	if err != nil {
 		return appimporters.Dataset{}, err
 	}
 	for _, acc := range accounts {
-		acc.Accept(visitor)
+		data.BankAccounts = append(data.BankAccounts, appimporters.BankAccountRecord{
+			ID:      acc.ID.String(),
+			Name:    acc.Name,
+			Balance: acc.Balance,
+		})
 	}
 
 	categories, err := e.categoryFacade.ListCategories(ctx)
@@ -62,61 +64,28 @@ func (e *baseExporter) collect(ctx context.Context) (appimporters.Dataset, error
 		return appimporters.Dataset{}, err
 	}
 	for _, cat := range categories {
-		cat.Accept(visitor)
+		data.Categories = append(data.Categories, appimporters.CategoryRecord{
+			ID:   cat.ID.String(),
+			Type: string(cat.Type),
+			Name: cat.Name,
+		})
 	}
 
-	operations, err := e.operationFacade.ListOperations(ctx, repositories.OperationFilter{})
+	operations, err := e.operationFacade.ListOperations(ctx, facades.OperationFilter{})
 	if err != nil {
 		return appimporters.Dataset{}, err
 	}
 	for _, op := range operations {
-		op.Accept(visitor)
+		data.Operations = append(data.Operations, appimporters.OperationRecord{
+			ID:            op.ID.String(),
+			Type:          string(op.Type),
+			BankAccountID: op.BankAccountID.String(),
+			Amount:        op.Amount,
+			Date:          op.Date.Format(time.RFC3339),
+			Description:   op.Description,
+			CategoryID:    op.CategoryID.String(),
+		})
 	}
 
-	return visitor.Dataset(), nil
-}
-
-type collectVisitor struct {
-	data appimporters.Dataset
-}
-
-func (v *collectVisitor) VisitBankAccount(account *entities.BankAccount) {
-	if account == nil {
-		return
-	}
-	v.data.BankAccounts = append(v.data.BankAccounts, appimporters.BankAccountRecord{
-		ID:      account.ID.String(),
-		Name:    account.Name,
-		Balance: account.Balance,
-	})
-}
-
-func (v *collectVisitor) VisitCategory(category *entities.Category) {
-	if category == nil {
-		return
-	}
-	v.data.Categories = append(v.data.Categories, appimporters.CategoryRecord{
-		ID:   category.ID.String(),
-		Type: string(category.Type),
-		Name: category.Name,
-	})
-}
-
-func (v *collectVisitor) VisitOperation(operation *entities.Operation) {
-	if operation == nil {
-		return
-	}
-	v.data.Operations = append(v.data.Operations, appimporters.OperationRecord{
-		ID:            operation.ID.String(),
-		Type:          string(operation.Type),
-		BankAccountID: operation.BankAccountID.String(),
-		Amount:        operation.Amount,
-		Date:          operation.Date.Format(time.RFC3339),
-		Description:   operation.Description,
-		CategoryID:    operation.CategoryID.String(),
-	})
-}
-
-func (v *collectVisitor) Dataset() appimporters.Dataset {
-	return v.data
+	return data, nil
 }
