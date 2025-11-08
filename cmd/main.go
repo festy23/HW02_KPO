@@ -25,4 +25,3 @@ func main() {
 		log.Fatalf("command failed: %v", err)
 	}
 }
-

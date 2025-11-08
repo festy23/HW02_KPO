@@ -8,9 +8,24 @@ import (
 
 	"github.com/google/uuid"
 
-	"hw02_kpo/application/facades"
+	"hw02_kpo/domain/entities"
 	"hw02_kpo/domain/enums"
 )
+
+type BankAccountWriter interface {
+	CreateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) (*entities.BankAccount, error)
+	UpdateBankAccount(ctx context.Context, id uuid.UUID, name string, balance float64) (*entities.BankAccount, error)
+}
+
+type CategoryWriter interface {
+	CreateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error)
+	UpdateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error)
+}
+
+type OperationWriter interface {
+	CreateOperation(ctx context.Context, id uuid.UUID, operationType enums.OperationType, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) (*entities.Operation, error)
+	UpdateOperation(ctx context.Context, id uuid.UUID, operationType enums.OperationType, bankAccountID uuid.UUID, amount float64, date time.Time, description string, categoryID uuid.UUID) (*entities.Operation, error)
+}
 
 type Dataset struct {
 	BankAccounts []BankAccountRecord `json:"bank_accounts"`
@@ -45,22 +60,22 @@ type Importer interface {
 }
 
 type baseImporter struct {
-	bankFacade      *facades.BankAccountFacade
-	categoryFacade  *facades.CategoryFacade
-	operationFacade *facades.OperationFacade
+	bankWriter      BankAccountWriter
+	categoryWriter  CategoryWriter
+	operationWriter OperationWriter
 	parseFn         func([]byte) (Dataset, error)
 }
 
 func NewBaseImporter(
-	bank *facades.BankAccountFacade,
-	category *facades.CategoryFacade,
-	operation *facades.OperationFacade,
+	bank BankAccountWriter,
+	category CategoryWriter,
+	operation OperationWriter,
 	parse func([]byte) (Dataset, error),
 ) *baseImporter {
 	return &baseImporter{
-		bankFacade:      bank,
-		categoryFacade:  category,
-		operationFacade: operation,
+		bankWriter:      bank,
+		categoryWriter:  category,
+		operationWriter: operation,
 		parseFn:         parse,
 	}
 }
@@ -100,8 +115,8 @@ func (i *baseImporter) persistBankAccounts(ctx context.Context, records []BankAc
 			return fmt.Errorf("bank account id %q: %w", record.ID, err)
 		}
 
-		if _, err := i.bankFacade.CreateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
-			if _, err = i.bankFacade.UpdateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
+		if _, err := i.bankWriter.CreateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
+			if _, err = i.bankWriter.UpdateBankAccount(ctx, id, record.Name, record.Balance); err != nil {
 				return fmt.Errorf("bank account %s: %w", record.ID, err)
 			}
 		}
@@ -122,8 +137,8 @@ func (i *baseImporter) persistCategories(ctx context.Context, records []Category
 			return fmt.Errorf("category %s: invalid type %q", record.ID, record.Type)
 		}
 
-		if _, err := i.categoryFacade.CreateCategory(ctx, id, opType, record.Name); err != nil {
-			if _, err = i.categoryFacade.UpdateCategory(ctx, id, opType, record.Name); err != nil {
+		if _, err := i.categoryWriter.CreateCategory(ctx, id, opType, record.Name); err != nil {
+			if _, err = i.categoryWriter.UpdateCategory(ctx, id, opType, record.Name); err != nil {
 				return fmt.Errorf("category %s: %w", record.ID, err)
 			}
 		}
@@ -157,7 +172,7 @@ func (i *baseImporter) persistOperations(ctx context.Context, records []Operatio
 			return fmt.Errorf("operation %s invalid date %q: %w", record.ID, record.Date, err)
 		}
 
-		if _, err := i.operationFacade.CreateOperation(
+		if _, err := i.operationWriter.CreateOperation(
 			ctx,
 			id,
 			opType,
@@ -167,7 +182,7 @@ func (i *baseImporter) persistOperations(ctx context.Context, records []Operatio
 			record.Description,
 			categoryID,
 		); err != nil {
-			if _, err = i.operationFacade.UpdateOperation(
+			if _, err = i.operationWriter.UpdateOperation(
 				ctx,
 				id,
 				opType,

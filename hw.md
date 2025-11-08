@@ -81,8 +81,9 @@ c. Опишите какие паттерны GoF вы реализовали, �
 
 - CRUD для счетов, категорий и операций поверх SQLite (фасады `application/facades`).
 - Фильтрация операций по счёту, категории, типу и диапазону дат.
-- Аналитика cash-flow (`CalculateCashFlowCommand`) и логирование времени выполнения (декоратор `TimedCommand`).
-- Экспорт / импорт данных в форматах JSON и CSV (Template Method + Visitor).
+- Аналитика cash-flow (`CalculateCashFlowCommand`), разбивка расходов по категориям, помесячный cash-flow и логирование времени выполнения (декоратор `TimedCommand`).
+- Экспорт / импорт данных в форматах JSON, YAML и CSV (Template Method + Visitor).
+- Ручной пересчёт баланса счёта по операциям.
 - Консольное приложение с DI-контейнером и реестром команд.
 
 ## Использованные принципы и паттерны
@@ -99,7 +100,7 @@ c. Опишите какие паттерны GoF вы реализовали, �
 
 - `domain/` – сущности, фабрики, репозитории, visitor-интерфейс.
 - `application/` – фасады, команды, общие шаблоны импорта/экспорта.
-- `infrastructure/` – DI-контейнер, консольный интерфейс, адаптеры хранилищ, реализации importer/exporter (JSON, CSV).
+- `infrastructure/` – DI-контейнер, консольный интерфейс, адаптеры хранилищ, реализации importer/exporter (JSON, CSV, YAML).
 - `migrations/` – SQL-миграции для SQLite.
 - `cmd/main.go` – минимальный вход, делегирующий запуск контейнеру.
 
@@ -118,8 +119,11 @@ go run ./cmd/main.go <command> [аргументы]
 - `create-operation <type> <bankAccountID> <amount> <date YYYY-MM-DD> <categoryID> <description>`
 - `list-operations [--account <id>] [--category <id>] [--type income|expense] [--from YYYY-MM-DD] [--to YYYY-MM-DD]`
 - `calculate-cash-flow [<from YYYY-MM-DD> <to YYYY-MM-DD>]`
-- `import-data <format> <path>` (поддерживаются `json`, `csv`)
-- `export-data <format> <path>` (поддерживаются `json`, `csv`)
+- `spending-by-category [--account <id>] [--category <id>] [--type income|expense] [--from YYYY-MM-DD] [--to YYYY-MM-DD]`
+- `monthly-cash-flow [<from YYYY-MM-DD> <to YYYY-MM-DD>]`
+- `reconcile-bank-account <bankAccountID>`
+- `import-data <format> <path>` (поддерживаются `json`, `csv`, `yaml`)
+- `export-data <format> <path>` (поддерживаются `json`, `csv`, `yaml`)
 
 База данных и экспортированные файлы находятся в каталоге `data/`.
 Для статического анализа: `make lint` (требуется `golangci-lint`).

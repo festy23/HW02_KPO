@@ -42,9 +42,10 @@ func New(ctx context.Context) (*Container, error) {
 	categoryFacade := facades.NewCategoryFacade(categoryRepository, factories.CategoryFactory{})
 	operationFacade := facades.NewOperationFacade(operationRepository, factories.OperationFactory{})
 	analyticsFacade := facades.NewAnalyticsFacade(operationRepository)
+	reconciliationFacade := facades.NewReconciliationFacade(bankRepository, operationRepository)
 
 	registry := commands.NewRegistry(usecases.StdoutMetricsRecorder{})
-	registerUseCases(registry, bankFacade, categoryFacade, operationFacade, analyticsFacade)
+	registerUseCases(registry, bankFacade, categoryFacade, operationFacade, analyticsFacade, reconciliationFacade)
 
 	app := console.NewApp(registry)
 
@@ -98,6 +99,7 @@ func registerUseCases(
 	categoryFacade *facades.CategoryFacade,
 	operationFacade *facades.OperationFacade,
 	analyticsFacade *facades.AnalyticsFacade,
+	reconciliationFacade *facades.ReconciliationFacade,
 ) {
 	importerResolver := func(format string) (appimporters.Importer, error) {
 		switch strings.ToLower(format) {
@@ -105,6 +107,8 @@ func registerUseCases(
 			return infraimporters.NewJSONImporter(bankFacade, categoryFacade, operationFacade), nil
 		case "csv":
 			return infraimporters.NewCSVImporter(bankFacade, categoryFacade, operationFacade), nil
+		case "yaml", "yml":
+			return infraimporters.NewYAMLImporter(bankFacade, categoryFacade, operationFacade), nil
 		case "":
 			return nil, fmt.Errorf("import format is required")
 		default:
@@ -118,6 +122,8 @@ func registerUseCases(
 			return infraexporters.NewJSONExporter(bankFacade, categoryFacade, operationFacade), nil
 		case "csv":
 			return infraexporters.NewCSVExporter(bankFacade, categoryFacade, operationFacade), nil
+		case "yaml", "yml":
+			return infraexporters.NewYAMLExporter(bankFacade, categoryFacade, operationFacade), nil
 		case "":
 			return nil, fmt.Errorf("export format is required")
 		default:
@@ -156,9 +162,16 @@ func registerUseCases(
 		return &usecases.MonthlyCashFlowCommand{Facade: analyticsFacade}
 	})
 	registry.MustRegister("import-data", func() usecases.Command {
-		return &usecases.ImportDataCommand{Resolve: importerResolver}
+		return &usecases.ImportDataCommand{
+			Facade: facades.NewDataIOFacade(importerResolver, exporterResolver),
+		}
 	})
 	registry.MustRegister("export-data", func() usecases.Command {
-		return &usecases.ExportDataCommand{Resolve: exporterResolver}
+		return &usecases.ExportDataCommand{
+			Facade: facades.NewDataIOFacade(importerResolver, exporterResolver),
+		}
+	})
+	registry.MustRegister("reconcile-bank-account", func() usecases.Command {
+		return &usecases.ReconcileBankAccountBalanceCommand{Facade: reconciliationFacade}
 	})
 }

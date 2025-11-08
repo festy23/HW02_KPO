@@ -133,6 +133,15 @@ func (a *App) configureCommand(cmd usecases.Command, args []string) error {
 			return err
 		}
 		c.Filter = filter
+	case *usecases.ReconcileBankAccountBalanceCommand:
+		if len(args) != 1 {
+			return errors.New("usage: reconcile-bank-account <bankAccountID>")
+		}
+		id, err := uuid.Parse(args[0])
+		if err != nil {
+			return fmt.Errorf("invalid bank account id: %w", err)
+		}
+		c.ID = id
 	case *usecases.ImportDataCommand:
 		if len(args) != 2 {
 			return errors.New("usage: import-data <format> <path>")
@@ -218,6 +227,8 @@ func (a *App) printResult(cmd usecases.Command) error {
 			fmt.Printf("%s\tincome=%.2f expense=%.2f balance=%.2f\n",
 				month.Month, month.Income, month.Expense, balance)
 		}
+	case *usecases.ReconcileBankAccountBalanceCommand:
+		fmt.Println("Bank account balance reconciled")
 	case *usecases.ImportDataCommand:
 		fmt.Println("Data imported successfully")
 	case *usecases.ExportDataCommand:

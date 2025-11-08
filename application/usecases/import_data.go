@@ -2,17 +2,13 @@ package usecases
 
 import (
 	"context"
-	"fmt"
-
-	"hw02_kpo/application/importers"
+	"hw02_kpo/application/facades"
 )
 
-type ImporterResolver func(format string) (importers.Importer, error)
-
 type ImportDataCommand struct {
-	Resolve ImporterResolver
-	Format  string
-	Path    string
+	Facade *facades.DataIOFacade
+	Format string
+	Path   string
 }
 
 func (c *ImportDataCommand) Name() string {
@@ -20,17 +16,8 @@ func (c *ImportDataCommand) Name() string {
 }
 
 func (c *ImportDataCommand) Execute(ctx context.Context) error {
-	if c.Resolve == nil {
-		return fmt.Errorf("import resolver is not configured")
+	if c.Facade == nil {
+		return nil
 	}
-
-	importer, err := c.Resolve(c.Format)
-	if err != nil {
-		return err
-	}
-	if importer == nil {
-		return fmt.Errorf("no importer for format %q", c.Format)
-	}
-
-	return importer.Import(ctx, c.Path)
+	return c.Facade.Import(ctx, c.Format, c.Path)
 }

@@ -2,17 +2,13 @@ package usecases
 
 import (
 	"context"
-	"fmt"
-
-	"hw02_kpo/application/exporters"
+	"hw02_kpo/application/facades"
 )
 
-type ExporterResolver func(format string) (exporters.Exporter, error)
-
 type ExportDataCommand struct {
-	Resolve ExporterResolver
-	Format  string
-	Path    string
+	Facade *facades.DataIOFacade
+	Format string
+	Path   string
 }
 
 func (c *ExportDataCommand) Name() string {
@@ -20,17 +16,8 @@ func (c *ExportDataCommand) Name() string {
 }
 
 func (c *ExportDataCommand) Execute(ctx context.Context) error {
-	if c.Resolve == nil {
-		return fmt.Errorf("export resolver is not configured")
+	if c.Facade == nil {
+		return nil
 	}
-
-	exporter, err := c.Resolve(c.Format)
-	if err != nil {
-		return err
-	}
-	if exporter == nil {
-		return fmt.Errorf("no exporter for format %q", c.Format)
-	}
-
-	return exporter.Export(ctx, c.Path)
+	return c.Facade.Export(ctx, c.Format, c.Path)
 }

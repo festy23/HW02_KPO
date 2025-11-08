@@ -73,5 +73,5 @@ func NewCSVExporter(
 		return nil
 	}
 
-	return appexporters.NewBaseExporter(bank, category, operation, writer)
+	return NewBaseExporter(bank, category, operation, writer)
 }
