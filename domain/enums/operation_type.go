@@ -1,6 +1,5 @@
-package domain
+package enums
 
-// OperationType represents the type of a financial operation.
 type OperationType string
 
 const (
