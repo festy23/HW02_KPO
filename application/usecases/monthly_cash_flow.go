@@ -5,7 +5,6 @@ import (
 	"sort"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/repositories"
 )
 
 type MonthlyCashFlow struct {
@@ -16,7 +15,7 @@ type MonthlyCashFlow struct {
 
 type MonthlyCashFlowCommand struct {
 	Facade *facades.AnalyticsFacade
-	Filter repositories.OperationFilter
+	Filter facades.OperationFilter
 	Result []MonthlyCashFlow
 }
 

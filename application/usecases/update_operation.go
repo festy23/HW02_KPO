@@ -7,20 +7,18 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
-	"hw02_kpo/domain/enums"
 )
 
 type UpdateOperationCommand struct {
 	Facade        *facades.OperationFacade
 	ID            uuid.UUID
-	Type          enums.OperationType
+	Type          facades.OperationType
 	BankAccountID uuid.UUID
 	Amount        float64
 	Date          time.Time
 	Description   string
 	CategoryID    uuid.UUID
-	Result        *entities.Operation
+	Result        *facades.Operation
 }
 
 func (c *UpdateOperationCommand) Name() string {

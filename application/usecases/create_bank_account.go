@@ -6,7 +6,6 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type CreateBankAccountCommand struct {
@@ -14,7 +13,7 @@ type CreateBankAccountCommand struct {
 	ID          uuid.UUID
 	AccountName string
 	Balance     float64
-	Result      *entities.BankAccount
+	Result      *facades.BankAccount
 }
 
 func (c *CreateBankAccountCommand) Name() string {

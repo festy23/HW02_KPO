@@ -4,12 +4,11 @@ import (
 	"context"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/repositories"
 )
 
 type CalculateCashFlowCommand struct {
 	Facade *facades.AnalyticsFacade
-	Filter repositories.OperationFilter
+	Filter facades.OperationFilter
 	Result facades.CashFlowSummary
 }
 

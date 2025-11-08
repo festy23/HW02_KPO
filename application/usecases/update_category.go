@@ -6,16 +6,14 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
-	"hw02_kpo/domain/enums"
 )
 
 type UpdateCategoryCommand struct {
 	Facade       *facades.CategoryFacade
 	ID           uuid.UUID
-	Type         enums.OperationType
+	Type         facades.OperationType
 	CategoryName string
-	Result       *entities.Category
+	Result       *facades.Category
 }
 
 func (c *UpdateCategoryCommand) Name() string {

@@ -6,13 +6,12 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type GetCategoryCommand struct {
 	Facade *facades.CategoryFacade
 	ID     uuid.UUID
-	Result *entities.Category
+	Result *facades.Category
 }
 
 func (c *GetCategoryCommand) Name() string {

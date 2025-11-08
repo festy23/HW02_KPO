@@ -7,7 +7,6 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/repositories"
 )
 
 type CategorySpending struct {
@@ -19,7 +18,7 @@ type CategorySpending struct {
 type SpendingByCategoryCommand struct {
 	Analytics  *facades.AnalyticsFacade
 	Categories *facades.CategoryFacade
-	Filter     repositories.OperationFilter
+	Filter     facades.OperationFilter
 	Result     []CategorySpending
 }
 

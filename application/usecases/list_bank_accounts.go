@@ -4,12 +4,11 @@ import (
 	"context"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type ListBankAccountsCommand struct {
 	Facade *facades.BankAccountFacade
-	Result []*entities.BankAccount
+	Result []facades.BankAccount
 }
 
 func (c *ListBankAccountsCommand) Name() string {

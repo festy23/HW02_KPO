@@ -6,13 +6,12 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type GetOperationCommand struct {
 	Facade *facades.OperationFacade
 	ID     uuid.UUID
-	Result *entities.Operation
+	Result *facades.Operation
 }
 
 func (c *GetOperationCommand) Name() string {

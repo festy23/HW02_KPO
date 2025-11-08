@@ -16,15 +16,15 @@ type CategoryFacade struct {
 	factory factories.CategoryFactory
 }
 
-func NewCategoryFacade(repo repositories.CategoryRepository, factory factories.CategoryFactory) *CategoryFacade {
+func NewCategoryFacade(repo repositories.CategoryRepository) *CategoryFacade {
 	return &CategoryFacade{
 		repo:    repo,
-		factory: factory,
+		factory: factories.CategoryFactory{},
 	}
 }
 
-func (f *CategoryFacade) CreateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error) {
-	category, err := f.factory.CreateCategory(id, operationType, name)
+func (f *CategoryFacade) CreateCategory(ctx context.Context, id uuid.UUID, operationType OperationType, name string) (*Category, error) {
+	category, err := f.factory.CreateCategory(id, enums.OperationType(operationType), name)
 	if err != nil {
 		return nil, err
 	}
@@ -33,11 +33,12 @@ func (f *CategoryFacade) CreateCategory(ctx context.Context, id uuid.UUID, opera
 		return nil, err
 	}
 
-	return category, nil
+	dto := toCategory(category)
+	return &dto, nil
 }
 
-func (f *CategoryFacade) UpdateCategory(ctx context.Context, id uuid.UUID, operationType enums.OperationType, name string) (*entities.Category, error) {
-	category, err := f.factory.CreateCategory(id, operationType, name)
+func (f *CategoryFacade) UpdateCategory(ctx context.Context, id uuid.UUID, operationType OperationType, name string) (*Category, error) {
+	category, err := f.factory.CreateCategory(id, enums.OperationType(operationType), name)
 	if err != nil {
 		return nil, err
 	}
@@ -46,17 +47,46 @@ func (f *CategoryFacade) UpdateCategory(ctx context.Context, id uuid.UUID, opera
 		return nil, err
 	}
 
-	return category, nil
+	dto := toCategory(category)
+	return &dto, nil
 }
 
 func (f *CategoryFacade) DeleteCategory(ctx context.Context, id uuid.UUID) error {
 	return f.repo.Delete(ctx, id)
 }
 
-func (f *CategoryFacade) GetCategory(ctx context.Context, id uuid.UUID) (*entities.Category, error) {
-	return f.repo.GetByID(ctx, id)
+func (f *CategoryFacade) GetCategory(ctx context.Context, id uuid.UUID) (*Category, error) {
+	category, err := f.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	dto := toCategory(category)
+	return &dto, nil
 }
 
-func (f *CategoryFacade) ListCategories(ctx context.Context) ([]*entities.Category, error) {
-	return f.repo.List(ctx)
+func (f *CategoryFacade) ListCategories(ctx context.Context) ([]Category, error) {
+	categories, err := f.repo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return toCategories(categories), nil
+}
+
+func toCategory(category *entities.Category) Category {
+	if category == nil {
+		return Category{}
+	}
+	return Category{
+		ID:   category.ID,
+		Type: OperationType(category.Type),
+		Name: category.Name,
+	}
+}
+
+func toCategories(categories []*entities.Category) []Category {
+	result := make([]Category, 0, len(categories))
+	for _, category := range categories {
+		result = append(result, toCategory(category))
+	}
+	return result
 }

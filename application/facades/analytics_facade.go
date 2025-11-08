@@ -24,8 +24,8 @@ func NewAnalyticsFacade(operationRepo repositories.OperationRepository) *Analyti
 	}
 }
 
-func (f *AnalyticsFacade) CalculateCashFlow(ctx context.Context, filter repositories.OperationFilter) (CashFlowSummary, error) {
-	operations, err := f.operations.List(ctx, filter)
+func (f *AnalyticsFacade) CalculateCashFlow(ctx context.Context, filter OperationFilter) (CashFlowSummary, error) {
+	operations, err := f.operations.List(ctx, toOperationFilter(filter))
 	if err != nil {
 		return CashFlowSummary{}, err
 	}
@@ -43,8 +43,8 @@ func (f *AnalyticsFacade) CalculateCashFlow(ctx context.Context, filter reposito
 	return summary, nil
 }
 
-func (f *AnalyticsFacade) SpendingByCategory(ctx context.Context, filter repositories.OperationFilter) (map[uuid.UUID]float64, error) {
-	operations, err := f.operations.List(ctx, filter)
+func (f *AnalyticsFacade) SpendingByCategory(ctx context.Context, filter OperationFilter) (map[uuid.UUID]float64, error) {
+	operations, err := f.operations.List(ctx, toOperationFilter(filter))
 	if err != nil {
 		return nil, err
 	}
@@ -61,8 +61,8 @@ func (f *AnalyticsFacade) SpendingByCategory(ctx context.Context, filter reposit
 	return result, nil
 }
 
-func (f *AnalyticsFacade) MonthlyCashFlow(ctx context.Context, filter repositories.OperationFilter) (map[string]CashFlowSummary, error) {
-	operations, err := f.operations.List(ctx, filter)
+func (f *AnalyticsFacade) MonthlyCashFlow(ctx context.Context, filter OperationFilter) (map[string]CashFlowSummary, error) {
+	operations, err := f.operations.List(ctx, toOperationFilter(filter))
 	if err != nil {
 		return nil, err
 	}

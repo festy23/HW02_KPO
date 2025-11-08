@@ -4,12 +4,11 @@ import (
 	"context"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type ListCategoriesCommand struct {
 	Facade *facades.CategoryFacade
-	Result []*entities.Category
+	Result []facades.Category
 }
 
 func (c *ListCategoriesCommand) Name() string {

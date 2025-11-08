@@ -6,13 +6,12 @@ import (
 	"github.com/google/uuid"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
 )
 
 type GetBankAccountCommand struct {
 	Facade *facades.BankAccountFacade
 	ID     uuid.UUID
-	Result *entities.BankAccount
+	Result *facades.BankAccount
 }
 
 func (c *GetBankAccountCommand) Name() string {

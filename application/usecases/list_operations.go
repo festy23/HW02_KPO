@@ -4,14 +4,12 @@ import (
 	"context"
 
 	"hw02_kpo/application/facades"
-	"hw02_kpo/domain/entities"
-	"hw02_kpo/domain/repositories"
 )
 
 type ListOperationsCommand struct {
 	Facade *facades.OperationFacade
-	Filter repositories.OperationFilter
-	Result []*entities.Operation
+	Filter facades.OperationFilter
+	Result []facades.Operation
 }
 
 func (c *ListOperationsCommand) Name() string {
