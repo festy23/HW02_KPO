@@ -11,3 +11,10 @@ type Category struct {
 	Type enums.OperationType
 	Name string
 }
+
+func (c *Category) Accept(visitor Visitor) {
+	if visitor == nil {
+		return
+	}
+	visitor.VisitCategory(c)
+}

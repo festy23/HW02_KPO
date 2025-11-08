@@ -17,3 +17,10 @@ type Operation struct {
 	Description   string
 	CategoryID    uuid.UUID
 }
+
+func (o *Operation) Accept(visitor Visitor) {
+	if visitor == nil {
+		return
+	}
+	visitor.VisitOperation(o)
+}

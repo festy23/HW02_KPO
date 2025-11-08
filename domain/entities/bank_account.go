@@ -7,3 +7,10 @@ type BankAccount struct {
 	Name    string
 	Balance float64
 }
+
+func (b *BankAccount) Accept(visitor Visitor) {
+	if visitor == nil {
+		return
+	}
+	visitor.VisitBankAccount(b)
+}
