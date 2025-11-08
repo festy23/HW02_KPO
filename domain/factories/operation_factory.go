@@ -16,7 +16,7 @@ func (OperationFactory) CreateOperation(
 	id uuid.UUID,
 	operationType enums.OperationType,
 	bankAccountID uuid.UUID,
-	ammount float64,
+	amount float64,
 	date time.Time,
 	description string,
 	categoryID uuid.UUID,
@@ -33,8 +33,8 @@ func (OperationFactory) CreateOperation(
 	if operationType != enums.OperationTypeIncome && operationType != enums.OperationTypeExpense {
 		return nil, errors.New("operation type is invalid")
 	}
-	if ammount < 0 {
-		return nil, errors.New("ammount must be non-negative")
+	if amount < 0 {
+		return nil, errors.New("amount must be non-negative")
 	}
 	if date.IsZero() {
 		return nil, errors.New("date is required")
@@ -44,7 +44,7 @@ func (OperationFactory) CreateOperation(
 		ID:            id,
 		Type:          operationType,
 		BankAccountID: bankAccountID,
-		Ammount:       ammount,
+		Amount:        amount,
 		Date:          date,
 		Description:   description,
 		CategoryID:    categoryID,

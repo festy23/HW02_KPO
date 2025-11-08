@@ -34,9 +34,9 @@ func (f *AnalyticsFacade) CalculateCashFlow(ctx context.Context, filter reposito
 	for _, op := range operations {
 		switch op.Type {
 		case enums.OperationTypeIncome:
-			summary.Income += op.Ammount
+			summary.Income += op.Amount
 		case enums.OperationTypeExpense:
-			summary.Expense += op.Ammount
+			summary.Expense += op.Amount
 		}
 	}
 
@@ -55,7 +55,7 @@ func (f *AnalyticsFacade) SpendingByCategory(ctx context.Context, filter reposit
 			continue
 		}
 
-		result[op.CategoryID] += op.Ammount
+		result[op.CategoryID] += op.Amount
 	}
 
 	return result, nil

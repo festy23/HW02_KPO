@@ -1,4 +1,4 @@
-package domain
+package entities
 
 import (
 	"time"
@@ -12,7 +12,7 @@ type Operation struct {
 	ID            uuid.UUID
 	Type          enums.OperationType
 	BankAccountID uuid.UUID
-	Ammount       float64
+	Amount        float64
 	Date          time.Time
 	Description   string
 	CategoryID    uuid.UUID
